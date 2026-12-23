@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+.env*
+*.db*
+*.sqlite*
+*.log
+*.pem
+*.key
+private/
+data/
+.openclaw/
+.cosmic/
