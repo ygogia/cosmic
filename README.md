@@ -6,7 +6,7 @@ Imagine telling your assistant once, “Watch my upcoming EMIs.” When a salary
 
 ## Status
 
-**Current phase — 2. Product vision, under discussion.** The owner approved the [repository ground rules](CONTRIBUTING.md). The [project handoff](docs/handoff.md) and [candidate milestone](docs/milestone-01.md) preserve earlier proposals. No agent, account connection, or background monitor is active.
+**Current phase — 3. High-level architecture, under discussion.** The owner approved the [repository ground rules](CONTRIBUTING.md) and [product vision](docs/vision.md). The [project handoff](docs/handoff.md) and [candidate milestone](docs/milestone-01.md) preserve earlier proposals. No agent, account connection, or background monitor is active.
 
 ## Proposed architecture
 
