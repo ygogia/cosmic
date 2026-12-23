@@ -1,6 +1,8 @@
 # Working on Cosmic
 
-Read README.md, docs/handoff.md and docs/milestone-01.md before planning work. Continue from the first unchecked acceptance criterion. Update the milestone as tests pass.
+Stay within the agreed scope. Flag assumptions and missing requirements. Do not start implementation during design discussions.
+
+Read README.md, CONTRIBUTING.md, docs/handoff.md and docs/milestone-01.md before planning work. Check the current phase in README.md. Stay in that phase until the owner confirms the next one. During implementation, continue from the first unchecked acceptance criterion in the agreed milestone and update it as tests pass.
 
 - Deliver through chat. Do not build a dashboard, web frontend or custom agent runtime.
 - Keep the domain core free of OpenClaw, provider and country dependencies. Make one small, tested change at a time.

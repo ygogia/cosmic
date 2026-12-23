@@ -6,9 +6,9 @@ Imagine telling your assistant once, “Watch my upcoming EMIs.” When a salary
 
 ## Status
 
-Design stage. No agent, account connection, or background monitor is active. Start with the [project handoff](docs/handoff.md) and [first milestone](docs/milestone-01.md).
+**Current phase — 2. Product vision, under discussion.** The owner approved the [repository ground rules](CONTRIBUTING.md). The [project handoff](docs/handoff.md) and [candidate milestone](docs/milestone-01.md) preserve earlier proposals. No agent, account connection, or background monitor is active.
 
-## Architecture
+## Proposed architecture
 
 - OpenClaw handles conversations, scheduling, model calls and delivery.
 - A thin plugin exposes typed tools. Skills explain when to use them.
