@@ -13,7 +13,7 @@ For example, a delayed salary payment could leave a household short before a loa
 - OpenClaw handles conversations, scheduling, model calls and delivery.
 - An independent local core exposes scoped capabilities and enforces permissions.
 - A Markdown Second Brain and structured records support a private Personal Life Graph.
-- Adapters translate local records and regional services into the same events. India is the first target.
+- [Adapters and extensions](docs/extensions.md) connect regional data sources to shared domain capabilities. India is the first target.
 
 The proposed [Engineering Council workflow](docs/engineering-council.md) describes how specialists review design risks.
 
