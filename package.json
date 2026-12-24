@@ -1,0 +1,12 @@
+{
+  "name": "cosmic-forecast",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.16.0 <25 || >=26.1.0" },
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "demo": "node examples/demo.ts"
+  },
+  "openclaw": { "extensions": ["./index.ts"] }
+}
