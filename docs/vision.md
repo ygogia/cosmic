@@ -1,6 +1,6 @@
 # Cosmic product vision
 
-Approved by the project owner in phase 2. This document describes intended behaviour. See the [architecture decisions](architecture.md) for current design direction.
+This document describes Cosmic’s intended behaviour. The [architecture](architecture.md) describes how the design protects personal data and separates responsibilities.
 
 ## Vision
 
