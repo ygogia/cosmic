@@ -19,6 +19,10 @@ node --test "test/*.test.ts"
 
 With salary delayed to 12 January, school fees take the balance below reserve on 8 January. Moving the trip deposit to 13 January removes the funding gap on 10 January. All three scenarios close with the same balance.
 
+## Finance demo
+
+Run `node examples/finance.ts` for a separate fictional statement, category totals, dated net worth and a FIRE illustration. The [input formats and assumptions](docs/finance.md) describe how to interpret the results. No bank-specific integration or model access is required.
+
 ## Local storage demo
 
 Run `node examples/local.ts` to create a temporary fictional workspace and print the three forecast summaries. To reopen it, pass only the generated folder name, for example `node examples/local.ts cosmic-demo-Ab12Cd`. The operating system may clean up temporary files.
