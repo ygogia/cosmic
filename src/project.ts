@@ -1,12 +1,12 @@
 type Resource = { opening: number; floor: number; unit: string; owner: string };
 type Occurrence = { id: string; resource: string; date: string; delta: number };
 
-function integer(value: number) {
+export function integer(value: number) {
   if (!Number.isSafeInteger(value)) throw new Error('Expected a safe integer');
   return value;
 }
 
-function localDate(date: string) {
+export function localDate(date: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date))
       || new Date(date).toISOString().slice(0, 10) !== date) {
     throw new Error('Invalid calendar date');
