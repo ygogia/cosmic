@@ -22,6 +22,14 @@ Transaction Date,Reference,Narration,Debit,Credit
 
 Both formats require one record per line. Unsupported headers, malformed values and conflicting duplicates stop the import. Successful parsing alone cannot establish that a statement is complete.
 
+## Calculation rules
+
+The [finance functions](../src/finance.ts) take integer minor units. Each spending report covers one account and an inclusive posting-date range. Pass the history needed to resolve refunds, including earlier purchases. A confirmed reference assignment takes precedence over an exact merchant match. Unmatched debits are uncategorised. Unknown credits stop the report until classified. Transfers and card repayments require explicit classification. Refunds reduce the original category when posted and may make a period negative.
+
+Net worth requires an explicit inventory of assets and liabilities valued on the same date in one currency. Shares use basis points (10,000 means full ownership). Round once at the end to the nearest minor unit, ties away from zero. Completeness is relative to the supplied inventory.
+
+The FIRE illustration divides annual spending funded by the portfolio by a supplied annual withdrawal rate and rounds up to a whole minor unit. The example rate is fictional. The calculation uses no default rate, infers no annual spending from a partial month and makes no claim about investment returns or retirement readiness.
+
 ## Verification targets
 
 - Parse generic signed-amount CSV and an illustrative Indian debit/credit statement. Require an explicit format, currency, account and stable reference. Reject invalid rows with a line number and no raw row contents.
