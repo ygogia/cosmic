@@ -6,7 +6,24 @@ For example, a delayed salary payment could leave a household short before a loa
 
 ## Status
 
-**Architecture design.** This repository contains the [product vision](docs/vision.md), [design notes](docs/handoff.md) and [first milestone](docs/milestone-01.md). No working agent, account integration or background monitor is available. See [Contributing](CONTRIBUTING.md) for the review process.
+**Read-only prototype.** The [first milestone](docs/milestone-01.md) projects three fictional household scenarios. The [model](docs/model.md) distinguishes a reserve breach from an unfunded payment. The [product vision](docs/vision.md) describes longer-term goals. See [Contributing](CONTRIBUTING.md) for the review process.
+
+## Run the demo
+
+Use Node.js 26.15.1 or a compatible version listed in package.json. The demo and tests use Node's built-in TypeScript support and test runner. No install, model, network or credentials are required after Node is available.
+
+```sh
+node examples/demo.ts
+node --test "test/*.test.ts"
+```
+
+With salary delayed to 12 January, school fees take the balance below reserve on 8 January. Moving the trip deposit to 13 January removes the funding gap on 10 January. All three scenarios close with the same balance.
+
+## OpenClaw demo
+
+The local plugin entry in `index.ts` registers `cosmic_forecast`. The [skill](skills/cosmic-forecast/SKILL.md) explains the three allowed inputs. In an isolated OpenClaw test profile, add the reviewed checkout to `plugins.load.paths`, allow `cosmic-forecast` and enable its entry. Check discovery with `openclaw plugins inspect cosmic-forecast --runtime --json` and `openclaw skills info cosmic-forecast --json`. The tool list should include `cosmic_forecast` and the skill should be eligible.
+
+The plugin processes fixture data only. It has no account access, persistent state or active scheduler. Delivery tests use an in-memory inbox. The deployment architecture below is a target for later work.
 
 ## [Architecture decisions](docs/architecture.md)
 
