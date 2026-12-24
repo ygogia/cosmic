@@ -1,5 +1,9 @@
 import { importStatement } from '../adapters/statements.ts';
 import { expenditure, fireScenario, netWorth } from '../src/finance.ts';
+import { checkSpending } from '../src/spending-monitor.ts';
+import { mkdtempSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 
 const from = '2027-01-01';
 const to = '2027-01-31';
@@ -33,3 +37,13 @@ for (const [category, amount] of Object.entries(spending.groups)) console.log(ca
 console.log('Net worth at', worth.date, money(worth.total));
 console.log('Separate FIRE illustration using', money(fire.annualSpending),
   'annual portfolio spending at', fire.withdrawalBps / 100 + '%:', money(fire.target));
+
+if (process.argv.includes('--monitor')) {
+  const file = join(mkdtempSync(join(tmpdir(), 'cosmic-spending-')), 'alerts.sqlite');
+  const watch = { id: 'demo-jan-2027-v1', currency, limit: 80_000, maxAgeMs: 60_000 };
+  const now = Date.parse('2027-01-31T12:00:00Z');
+  const input = { total: spending.total, currency, observedAt: now };
+  console.log('Fictional spending limit', money(watch.limit));
+  console.log('First check', checkSpending(file, watch, now, input));
+  console.log('Reopened database', checkSpending(file, watch, now + 1, input));
+}
