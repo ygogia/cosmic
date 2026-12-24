@@ -1,16 +1,14 @@
 # Cosmic
 
-Cosmic is a project to automate everyday life administration through chat. The first integration targets OpenClaw. The core should run locally with open-source software and no hosted model requirement.
+Cosmic is a proposed open-source framework for managing everyday responsibilities through chat. Its local core is designed to work without a hosted model.
 
-Imagine telling your assistant once, “Watch my upcoming EMIs.” When a salary payment slips, Cosmic should check the timing of other commitments and flag the first problem. It should explain which facts changed and what needs a decision.
+For example, a delayed salary payment could leave a household short before a loan instalment falls due. Cosmic would identify the earliest projected shortfall, explain which dates changed and flag any decision needed.
 
 ## Status
 
-**Current phase — 3. High-level architecture, under discussion.** The owner approved the [repository ground rules](CONTRIBUTING.md) and [product vision](docs/vision.md). The [project handoff](docs/handoff.md) and [candidate milestone](docs/milestone-01.md) preserve earlier proposals. No agent, account connection, or background monitor is active.
+**Architecture design.** This repository contains the [product vision](docs/vision.md), [design notes](docs/handoff.md) and [first milestone](docs/milestone-01.md). No working agent, account integration or background monitor is available. See [Contributing](CONTRIBUTING.md) for the review process.
 
 ## [Architecture decisions](docs/architecture.md)
-
-Sections 3.1–3.3 are approved in principle. Next up is 3.4, intelligence and councils.
 
 - OpenClaw handles conversations, scheduling, model calls and delivery.
 - An independent local core exposes scoped capabilities and enforces permissions.
