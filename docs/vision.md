@@ -1,6 +1,6 @@
 # Cosmic product vision
 
-Approved by the project owner in phase 2. This document describes intended behaviour. Architecture and modelling remain open.
+Approved by the project owner in phase 2. This document describes intended behaviour. See the [architecture decisions](architecture.md) for current design direction.
 
 ## Vision
 
