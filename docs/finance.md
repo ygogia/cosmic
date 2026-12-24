@@ -30,6 +30,14 @@ Net worth requires an explicit inventory of assets and liabilities valued on the
 
 The FIRE illustration divides annual spending funded by the portfolio by a supplied annual withdrawal rate and rounds up to a whole minor unit. The example rate is fictional. The calculation uses no default rate, infers no annual spending from a partial month and makes no claim about investment returns or retirement readiness.
 
+## Local spending monitor
+
+Run `node examples/finance.ts --monitor` to evaluate the fictional report twice against the same temporary SQLite database. The second evaluation reopens the database. It should report an ongoing breach without writing a second alert.
+
+Each watch ID must identify one account, reporting period, classification version and audience. Only an amount strictly above the limit starts a breach. A fresh value at or below the limit ends it. Missing, future, stale or out-of-order data leaves the previous breach intact. The caller supplies the observation time and freshness limit in milliseconds.
+
+Each check updates the watch and any new alert in one SQLite write transaction. The database contains watch identifiers, limit, currency, timestamps, state and episode numbers. It contains no statement rows. Use opaque identifiers and synthetic values only. The demo starts a new workspace on each invocation. There is no background scheduler or external delivery.
+
 ## Verification targets
 
 - Parse generic signed-amount CSV and an illustrative Indian debit/credit statement. Require an explicit format, currency, account and stable reference. Reject invalid rows with a line number and no raw row contents.
