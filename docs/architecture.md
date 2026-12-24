@@ -50,6 +50,10 @@ One conversational agent interprets requests, suggests classifications and expla
 
 Use the [Engineering Council](engineering-council.md) to challenge consequential project choices. A separate personal council could compare trade-offs for an individual using minimal authorised context. Neither council can grant permissions or execute decisions. No personal data enters engineering reviews.
 
+## Automation and events
+
+OpenClaw schedules work and delivers messages. Cosmic determines whether a delegated responsibility still applies, checks permissions, evaluates current evidence and verifies the outcome. The [automation lifecycle](automation.md) covers activation, retries, revocation and notification policy.
+
 ## Open questions
 
 How should Cosmic resolve conflicting edits, propagate deletions through indexes and backups, verify identity and isolate private records? How can users inspect provider disclosures? Database, provider and graph schema choices remain open.
