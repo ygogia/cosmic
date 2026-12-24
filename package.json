@@ -6,7 +6,8 @@
   "engines": { "node": ">=24.16.0 <25 || >=26.1.0" },
   "scripts": {
     "test": "node --test test/*.test.ts",
-    "demo": "node examples/demo.ts"
+    "demo": "node examples/demo.ts",
+    "demo:local": "node examples/local.ts"
   },
   "openclaw": { "extensions": ["./index.ts"] }
 }

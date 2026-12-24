@@ -19,6 +19,12 @@ node --test "test/*.test.ts"
 
 With salary delayed to 12 January, school fees take the balance below reserve on 8 January. Moving the trip deposit to 13 January removes the funding gap on 10 January. All three scenarios close with the same balance.
 
+## Local storage demo
+
+Run `node examples/local.ts` to create a temporary fictional workspace and print the three forecast summaries. To reopen it, pass only the generated folder name, for example `node examples/local.ts cosmic-demo-Ab12Cd`. The operating system may clean up temporary files.
+
+The [storage experiment](docs/local-storage.md) keeps balances and occurrences in SQLite and creates a separate editable Markdown note. The files are plaintext. Use synthetic data only. The demo does not send records or notes to OpenClaw or a model.
+
 ## OpenClaw demo
 
 The local plugin entry in `index.ts` registers `cosmic_forecast`. The [skill](skills/cosmic-forecast/SKILL.md) explains the three allowed inputs. In an isolated OpenClaw test profile, add the reviewed checkout to `plugins.load.paths`, allow `cosmic-forecast` and enable its entry. Check discovery with `openclaw plugins inspect cosmic-forecast --runtime --json` and `openclaw skills info cosmic-forecast --json`. The tool list should include `cosmic_forecast` and the skill should be eligible.
