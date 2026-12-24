@@ -4,6 +4,8 @@ Cosmic separates the chat runtime from the local core that controls access to pe
 
 ## System boundaries
 
+The [deployment design](deployment.md) describes how to run the gateway and core on one machine, starting with Windows. It also defines portability and recovery checks for future server deployments.
+
 OpenClaw is the first runtime for conversations, skills, scheduling and delivery. An independent local Cosmic core owns personal state, calculations and permission checks. A scoped interface keeps the runtime replaceable. This adds an interface to maintain but avoids giving an agent direct access to the personal archive or building another runtime.
 
 Start with existing chat surfaces. Prioritise minimalism, clarity and restraint. Surface the change that matters and offer detail on request. Any future native experience needs a separate decision.
@@ -56,4 +58,4 @@ OpenClaw schedules work and delivers messages. Cosmic determines whether a deleg
 
 ## Open questions
 
-How should Cosmic resolve conflicting edits, propagate deletions through indexes and backups, verify identity and isolate private records? How can users inspect provider disclosures? Database, provider and graph schema choices remain open.
+How should Cosmic resolve conflicting edits, propagate deletions through indexes and backups, verify identity and isolate private records? How can users inspect provider disclosures? The SQLite binding, provider and graph schema remain open.
