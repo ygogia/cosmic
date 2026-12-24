@@ -10,7 +10,7 @@ Imagine telling your assistant once, “Watch my upcoming EMIs.” When a salary
 
 ## [Architecture decisions](docs/architecture.md)
 
-Sections 3.1–3.3 are approved in principle. Next up is 3.4, intelligence and councils.
+Sections 3.1–3.3 are approved in principle. Section 3.4 is under review, including the [Engineering Council workflow](docs/engineering-council.md).
 
 - OpenClaw handles conversations, scheduling, model calls and delivery.
 - An independent local core exposes scoped capabilities and enforces permissions.
