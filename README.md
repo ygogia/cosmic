@@ -15,4 +15,6 @@ For example, a delayed salary payment could leave a household short before a loa
 - A Markdown Second Brain and structured records support a private Personal Life Graph.
 - Adapters translate local records and regional services into the same events. India is the first target.
 
+The proposed [Engineering Council workflow](docs/engineering-council.md) describes how specialists review design risks.
+
 Use fictional fixtures only. Keep personal records outside the checkout. The release licence is still to be chosen.

@@ -28,6 +28,28 @@ Use a Markdown-first hybrid. Files alone make concurrent operational updates dif
 
 The Personal Life Graph interprets relationships across these sources using the shared Human Life Ontology. Indexes should be rebuildable. A note mentioning an EMI cannot update a verified balance or grant payment authority. Keep personal knowledge readable after uninstall and plan a portable export for structured records.
 
+## Proposed division of responsibility between code and models
+
+### Deterministic operations
+
+Run calculations and permission checks without a model. Preserve input dates, sources, assumptions and rule versions so a result can be reproduced. Flag missing inputs. Use fixed rounding rules and separate currencies unless a dated conversion rate is supplied.
+
+| Operation | What must be explicit |
+| --- | --- |
+| FIRE number (financial independence, retire early) | For a simple scenario, divide annual spending funded by the portfolio by a user-selected positive annual withdrawal rate expressed as a fraction. Show both inputs. The result is a scenario estimate, never a guarantee or an automatically selected rate. |
+| Net worth | Subtract liabilities from assets at a stated valuation date. Account for ownership shares, missing valuations and duplicate records. |
+| Expenditure | Show the reporting period and treatment of refunds, internal transfers, card repayments and duplicate imports. |
+| Grouping by category | Apply confirmed assignments and versioned rules. Include an uncategorised bucket and reconcile all groups to the expenditure total. |
+| Other checks | Compute EMIs, reconcile balances, detect calendar conflicts, monitor deadlines, check budgets and enforce permissions. |
+
+Example for review in one period, in INR. A grocery purchase of 1,000, a linked refund of 200, an internal transfer of 500 and an unknown purchase of 100 produce net expenses of 900. Groceries contribute 800 and uncategorised expenses contribute 100. A model suggestion alone cannot change those totals or the category assignment.
+
+### Conversation and deliberation
+
+One conversational agent interprets requests, suggests classifications and explains computed results. Treat extracted facts as candidates until validated. If the inputs change, rerun the calculation.
+
+Use the [Engineering Council](engineering-council.md) to challenge consequential project choices. A separate personal council could compare trade-offs for an individual using minimal authorised context. Neither council can grant permissions or execute decisions. No personal data enters engineering reviews.
+
 ## Open questions
 
 How should Cosmic resolve conflicting edits, propagate deletions through indexes and backups, verify identity and isolate private records? How can users inspect provider disclosures? Database, provider and graph schema choices remain open.
