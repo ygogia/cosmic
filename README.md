@@ -1,18 +1,20 @@
 # Cosmic
 
-Cosmic is a project to automate everyday life administration through chat. The first integration targets OpenClaw. The core should run locally with open-source software and no hosted model requirement.
+Cosmic is a proposed open-source framework for managing everyday responsibilities through chat. Its local core is designed to work without a hosted model.
 
-Imagine telling your assistant once, “Watch my upcoming EMIs.” When a salary payment slips, Cosmic should check the timing of other commitments and flag the first problem. It should explain which facts changed and what needs a decision.
+For example, a delayed salary payment could leave a household short before a loan instalment falls due. Cosmic would identify the earliest projected shortfall, explain which dates changed and flag any decision needed.
 
 ## Status
 
-**Current phase — 2. Product vision, under discussion.** The owner approved the [repository ground rules](CONTRIBUTING.md). The [project handoff](docs/handoff.md) and [candidate milestone](docs/milestone-01.md) preserve earlier proposals. No agent, account connection, or background monitor is active.
+**Architecture design.** This repository contains the [product vision](docs/vision.md), [design notes](docs/handoff.md) and [first milestone](docs/milestone-01.md). No working agent, account integration or background monitor is available. See [Contributing](CONTRIBUTING.md) for the review process.
 
-## Proposed architecture
+## [Architecture decisions](docs/architecture.md)
 
 - OpenClaw handles conversations, scheduling, model calls and delivery.
-- A thin plugin exposes typed tools. Skills explain when to use them.
-- The independent TypeScript core owns life arrangements, history, permissions and deterministic calculations.
+- An independent local core exposes scoped capabilities and enforces permissions.
+- A Markdown Second Brain and structured records support a private Personal Life Graph.
 - Adapters translate local records and regional services into the same events. India is the first target.
+
+The proposed [Engineering Council workflow](docs/engineering-council.md) describes how specialists review design risks.
 
 Use fictional fixtures only. Keep personal records outside the checkout. The release licence is still to be chosen.

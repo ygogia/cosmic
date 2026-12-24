@@ -1,8 +1,8 @@
-# Project handoff
+# Design notes and candidate scenarios
 
 ## Goal and decisions
 
-Cosmic is the current name. Reduce the work of noticing needs, preparing options and checking outcomes. Preserve human judgement, caring and time to rest. The user wants proactive automations in an existing chat surface. An early browser experiment is deliberately excluded. Its useful result survives in the first milestone.
+Cosmic aims to reduce the effort of tracking commitments, preparing options and checking outcomes. The first milestone explores a proactive cash-flow warning delivered through an existing chat channel.
 
 Start with one conversational agent and specialised tools. Use OpenClaw first. Keep the core usable from tests without a model or a gateway. Avoid a separate frontend, server and orchestration framework. MCP is a possible later interface.
 
@@ -24,13 +24,13 @@ OpenClaw owns scheduling and chat. Cosmic owns dated facts, sources, freshness, 
 
 Start with offline fixtures. Indian statement formats, UPI records, EPFO, tax documents and local calendars belong in adapters. Do not assume direct API access. Keep currencies and dates explicit.
 
-## Council review, later
+## Proposed design review
 
-Before freezing the schema, ask independent reviewers from psychology, household labour, economics, privacy, domain modelling, agent engineering and open-source maintenance to challenge the same two fictional cases. Each should supply one missed responsibility, one counterexample, one minimal change and one failing test. A chair records disagreement for the owner to resolve. No council is configured yet.
+Before finalising the schema, reviewers from psychology, household labour, economics, privacy, domain modelling, agent engineering and open-source maintenance should examine both fictional cases. Review findings should identify missed responsibilities, counterexamples, minimal remedies and failing tests. The decision record should preserve unresolved disagreements.
 
 ## Open decisions
 
-Choose a release licence, supported Node and OpenClaw versions, first chat channel, data retention rules and a permission model for shared households. The original 10–12 day ambition is a target for a narrow demonstration. Broader integrations follow evidence from actual use.
+Open decisions include the release licence, supported Node and OpenClaw versions, first chat channel, data retention rules and household sharing permissions.
 
 ## Reading
 
