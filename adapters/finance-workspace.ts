@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { ledger, type Account, type Posting } from '../src/ledger.ts';
 
 const applicationId = 0x434f5346; // COSF
-const version = 2;
+const version = 3;
 const schema = [
   `CREATE TABLE account (
     id TEXT PRIMARY KEY, currency TEXT NOT NULL, openingDate TEXT NOT NULL, opening INTEGER NOT NULL
@@ -15,6 +15,10 @@ const schema = [
     status TEXT NOT NULL CHECK (status IN ('pending','accepted','failed','superseded')),
     acceptedAt INTEGER, issue TEXT, replacedBy INTEGER REFERENCES attempt(id),
     UNIQUE (account, digest), UNIQUE (id, account)
+  ) STRICT`,
+  `CREATE TABLE classification (
+    account TEXT NOT NULL REFERENCES account(id), version TEXT NOT NULL,
+    assignments TEXT NOT NULL, merchants TEXT NOT NULL, PRIMARY KEY (account, version)
   ) STRICT`,
   `CREATE TABLE evidence (
     attempt INTEGER NOT NULL, account TEXT NOT NULL, reference TEXT NOT NULL,

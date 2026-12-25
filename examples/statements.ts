@@ -1,3 +1,4 @@
+import type { Classification, Rules } from '../src/finance.ts';
 import type { Statement } from '../adapters/statement-history.ts';
 
 export const current = { id: 'current', currency: 'INR', openingDate: '2027-01-01', opening: 1_000_000 };
@@ -13,4 +14,13 @@ export const february: Statement = {
 export const march: Statement = {
   account: current.id, start: '2027-03-01', end: '2027-03-31', format: 'signed',
   csv: header + '2027-03-01,P4,Travel,-300'
+};
+
+export const confirmed: Rules = {
+  version: 'original',
+  assignments: new Map<string, Classification>([
+    ['R1', { kind: 'refund', purchase: 'P1' }],
+    ['P4', { kind: 'purchase', category: 'Travel' }]
+  ]),
+  merchants: new Map([['Market', 'Groceries']])
 };

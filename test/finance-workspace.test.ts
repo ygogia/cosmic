@@ -119,7 +119,9 @@ test('creation is exclusive and incompatible files remain byte-for-byte unchange
   saveLedger(finance, current, [market]);
   assert.throws(() => createFinanceWorkspace(finance), { code: 'EEXIST' });
   assert.equal(readLedger(finance, current.id).closing, 900_000);
-  for (const sql of ['PRAGMA user_version = 999', 'PRAGMA user_version = 2; DROP TABLE posting']) {
+  for (const sql of ['PRAGMA user_version = 999', 'DROP TABLE posting']) {
+    const finance = workspace(t);
+    createFinanceWorkspace(finance);
     const db = new DatabaseSync(finance);
     db.exec(sql);
     db.close();

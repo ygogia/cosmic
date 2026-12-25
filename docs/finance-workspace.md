@@ -14,7 +14,7 @@ The [SQLite adapter](../adapters/finance-workspace.ts) exposes three local opera
 | `saveLedger(file, account, rows)` | Create or match one account and append validated postings in a single transaction. Exact repeats are harmless. Conflicting definitions or postings reject the entire write. |
 | `readLedger(file, id)` | Reopen read-only, load that account's history and recalculate its balance in minor units. Missing accounts and incompatible workspaces fail without seeding. |
 
-Run `node --test test/finance-workspace.test.ts test/ledger.test.ts` to check restart, isolation, validation and ordering. The [restart test](../test/finance-workspace.test.ts) runs a writer and a reader in separate processes. These balances reflect only the supplied postings. Classification history, comparisons and chat access remain proposed.
+Run `node --test test/finance-workspace.test.ts test/ledger.test.ts` to check restart, isolation, validation and ordering. The [restart test](../test/finance-workspace.test.ts) runs a writer and a reader in separate processes. These balances reflect only the supplied postings. Comparisons and chat access remain proposed.
 
 ## Scope
 
@@ -53,6 +53,10 @@ The [import functions](../adapters/statement-history.ts) take selected CSV text 
 
 A corrected full-period file can explicitly supersede a failure by passing its failed attempt ID as the third argument. This retains the failure record. Partial replacements and changes to accepted postings are rejected. The prototype requires a fresh test database when its schema changes.
 
+## Confirmed classifications
+
+Use [confirmRules](../adapters/classifications.ts) from the local harness to store a complete snapshot of assignments, refund links and exact merchant matches. Choose a new version for each correction. The same version name can be used independently on two accounts. Read a specific snapshot with `readRules(file, account, version)`. Versions reproduce the classification choices against the available postings. Later statements can still change a report.
+
 ## Import and reporting decisions
 
 | Decision | Rationale and consequence |
@@ -82,8 +86,8 @@ Work in order. Each group should be independently testable offline with syntheti
 
 ### Classification and corrections
 
-- [ ] Persist confirmed rules, assignments and refund links. Reproduce the January breakdown before and after correcting P2 using the respective rule versions. Verify the second account remains unchanged.
-- [ ] Keep unmatched purchases visible. Block an expenditure total for an unclassified credit or an unmatched or excessive refund. A statement description that asks to change a rule must have no effect.
+- [x] Persist confirmed rules, assignments and refund links. Reproduce the January breakdown before and after correcting P2 using the respective rule versions. Verify the second account remains unchanged.
+- [x] Keep unmatched purchases visible. Block an expenditure total for an unclassified credit or an unmatched or excessive refund. A statement description that asks to change a rule must have no effect.
 
 ### Monthly comparisons
 
