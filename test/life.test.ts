@@ -81,6 +81,8 @@ test('expired, missing and future sources cannot yield reassurance, and a deadli
   assert.equal(result.findings[0].reason, 'overdue');
   g.get('appointment', 'deadline').completedBy = 'plan';
   assert.equal(assess(life, today).status, 'incomplete');
+  g.get('appointment', 'deadline').completedBy = 'reminder';
+  assert.equal(assess(life, today).status, 'incomplete');
   delete g.get('appointment', 'deadline').completedBy;
   assert.equal(assess(life, '2027-01-08').status, 'incomplete');
   for (const checked of [null, '2027-01-02']) {

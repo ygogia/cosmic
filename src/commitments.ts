@@ -40,7 +40,11 @@ export function assess(life: Life, asOf: string) {
     if (event.kind === 'handoff' && event.response?.revision === event.revision) {
       check(event.response.evidence, true);
     }
-    if (event.kind === 'deadline' && event.completedBy) check(event.completedBy, true);
+    if (event.kind === 'deadline' && event.completedBy) {
+      check(event.completedBy, true);
+      const proof = g.get(event.completedBy, 'evidence').completion;
+      if (proof?.event !== event.id || proof.revision !== event.revision) invalid.add(event.completedBy);
+    }
   }
   if (invalid.size) return { status: 'incomplete' as const, asOf, sources: [...invalid] };
 

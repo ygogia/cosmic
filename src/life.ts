@@ -13,6 +13,7 @@ export type Resource = Entity & {
   kind: 'resource'; owner: string; unit: string; opening: number; floor: number; evidence: string;
 };
 export type Evidence = Entity & {
+  completion?: { event: string; revision: number };
   kind: 'evidence'; checked: string | null; validThrough: string; basis: 'observed' | 'planned';
 };
 export type Responsibility = Entity & {
@@ -81,6 +82,10 @@ export function graph(life: Life) {
         resources.push(node);
         break;
       case 'evidence':
+        if (node.completion) {
+          revision(node.completion.revision);
+          link('confirms completion of', node.completion.event, 'deadline');
+        }
         localDate(node.validThrough);
         if (node.checked !== null && localDate(node.checked) > node.validThrough) throw Error('Invalid evidence dates');
         if (!['observed', 'planned'].includes(node.basis)) throw Error('Invalid evidence basis');
