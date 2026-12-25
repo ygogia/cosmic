@@ -1,7 +1,7 @@
 {
   "id": "cosmic-forecast",
   "name": "Cosmic Forecast",
-  "contracts": { "tools": ["cosmic_forecast"] },
+  "contracts": { "tools": ["cosmic_forecast", "cosmic_life"] },
   "skills": ["./skills"],
   "configSchema": { "type": "object", "properties": {}, "additionalProperties": false }
 }

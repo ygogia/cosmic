@@ -2,7 +2,7 @@
 
 An ongoing responsibility can outlive a chat session. A household may want advance warning of a loan payment shortfall whenever payday changes. A daily check and a payroll update can both trigger the same forecast. The household should receive one warning when the forecast changes materially.
 
-This design specifies expected behaviour. No scheduler, monitor or delivery channel is enabled by this document.
+This design specifies expected behaviour. The [local watch simulation](life-graph.md) demonstrates a subset with a manually supplied clock and a fake inbox. No scheduler or delivery channel is enabled by this document.
 
 ## Responsibilities and execution
 

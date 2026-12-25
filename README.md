@@ -10,6 +10,12 @@ For example, a delayed salary payment could leave a household short before a loa
 
 The local [finance workspace](docs/finance-workspace.md) stores fictional statement history, confirmed category rules and dated inventories in SQLite. It compares spending and net worth across months. The chat demonstration runs offline with simulated permissions.
 
+## Explore a connected household
+
+Run `node examples/life.ts --chat` to explore a [fictional life graph](docs/life-graph.md) through a local conversation. Type `overview`, `pickup` or `connections`. Compare `delayed` with `rescheduled` to see how a salary change affects school fees and travel. Type `help` for the remaining choices.
+
+Run `node examples/life.ts --watch-demo` for a separate simulation of permission checks, deduplication and delivery to a local inbox. Interactive sessions save plaintext test state in temporary storage. No background job starts.
+
 ## Run the demo
 
 Use Node.js 26.15.1 or a compatible version listed in package.json. The demo and tests use Node's built-in TypeScript support and test runner. No install, model, network or credentials are required after Node is available.
@@ -39,7 +45,7 @@ The [storage experiment](docs/local-storage.md) keeps balances and occurrences i
 
 ## OpenClaw demo
 
-The local plugin entry in `index.ts` registers `cosmic_forecast`. The [skill](skills/cosmic-forecast/SKILL.md) explains the three allowed inputs. In an isolated OpenClaw test profile, add the reviewed checkout to `plugins.load.paths`, allow `cosmic-forecast` and enable its entry. Check discovery with `openclaw plugins inspect cosmic-forecast --runtime --json` and `openclaw skills info cosmic-forecast --json`. The tool list should include `cosmic_forecast` and the skill should be eligible.
+The local plugin entry in `index.ts` registers `cosmic_forecast` and `cosmic_life`. The [household skill](skills/cosmic-life/SKILL.md) covers seven fictional views. The [forecast skill](skills/cosmic-forecast/SKILL.md) explains the three allowed inputs. In an isolated OpenClaw test profile, add the reviewed checkout to `plugins.load.paths`, allow `cosmic-forecast` and enable its entry. Check discovery with `openclaw plugins inspect cosmic-forecast --runtime --json` and `openclaw skills info cosmic-forecast --json`. Check the second skill with `openclaw skills info cosmic-life --json`. The tool list should include both names and both skills should be eligible.
 
 The plugin processes fixture data only. It has no account access, persistent state or active scheduler. Delivery tests use an in-memory inbox. The deployment architecture below is a target for later work.
 
