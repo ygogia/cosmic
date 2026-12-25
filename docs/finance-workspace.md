@@ -71,7 +71,9 @@ For a separate comparison, call `saveInventory` with the valuation date, currenc
 
 Run `node examples/finance-chat.ts` for the full example or add `--gap` to omit February. The [offline harness](../examples/finance-chat.ts) supplies a simulated caller, private destination, rule version and explicit permissions to read spending and release totals. The [binding](../adapters/finance-chat.ts) accepts only an account ID and two calendar months. It registers with a test double using the same tool shape as the forecast plugin.
 
-[Access checks](../src/finance-access.ts) match the exact scope and recheck the grant and destination after calculation. The response includes only the requested period, coverage limitation and permitted monthly amounts. It excludes categories, balances, raw postings and identifiers. A denied request returns no financial details. No job or outbound message is created. The test cannot establish the identity of a live OpenClaw caller.
+[Access checks](../src/finance-access.ts) match the exact scope and recheck the grant and destination after calculation. Before releasing totals, the core requires one full calendar interval for every requested month in chronological order. A partial month, gap, duplicate or mismatched period blocks the entire comparison.
+
+The response includes only the requested period, coverage limitation and permitted monthly amounts. It excludes categories, balances, raw postings and identifiers. A denied request returns no financial details. No job or outbound message is created. The test cannot establish the identity of a live OpenClaw caller.
 
 ## Import and reporting decisions
 

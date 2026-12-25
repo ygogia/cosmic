@@ -9,13 +9,13 @@ type Coverage = {
   acceptedAt: number | null;
 };
 
-function nextDay(day: string) {
+export function nextDay(day: string) {
   const date = new Date(localDate(day));
   date.setUTCDate(date.getUTCDate() + 1);
   return date.toISOString().slice(0, 10);
 }
 
-function monthEnd(first: string) {
+export function monthEnd(first: string) {
   const date = new Date(first);
   date.setUTCMonth(date.getUTCMonth() + 1, 0);
   return date.toISOString().slice(0, 10);

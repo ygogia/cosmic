@@ -1,4 +1,4 @@
-import type { compareMonths } from './monthly.ts';
+import { monthEnd, nextDay, type compareMonths } from './monthly.ts';
 import { integer, localDate } from './project.ts';
 
 export type SummaryRequest = { account: string; first: string; last: string };
@@ -37,15 +37,21 @@ export async function spendingSummary(access: Access, request: SummaryRequest) {
   const after = authorise(access, scope);
   if (before.caller !== after.caller || before.destination !== after.destination ||
       before.version !== after.version || report.version !== scope.version || report.account !== scope.account ||
-      report.from !== scope.first + '-01' || localDate(report.to).slice(0, 7) !== scope.last) throw Error('Access denied');
+      report.from !== localDate(scope.first + '-01') ||
+      report.to !== monthEnd(localDate(scope.last + '-01'))) throw Error('Access denied');
 
   const period = { from: report.from, to: report.to };
   if (report.status === 'incomplete') return { ...period, status: 'incomplete' as const };
-  if (!/^[A-Z]{3}$/.test(report.currency)) throw Error('Invalid currency');
-  const months = report.months.map(({ from, to, total, currency }) => {
-    if (localDate(from) < report.from || localDate(to) > report.to || to < from ||
-        currency !== report.currency) throw Error('Invalid report scope');
-    return { month: from.slice(0, 7), total: integer(total) };
-  });
+  if (report.status !== 'declared' || !/^[A-Z]{3}$/.test(report.currency)) throw Error('Invalid report');
+  const months = [];
+  let expected: string | null = report.from;
+  for (const { from, to, total, currency } of report.months) {
+    if (expected === null || from !== expected || to !== monthEnd(expected) || currency !== report.currency) {
+      throw Error('Invalid report scope');
+    }
+    months.push({ month: from.slice(0, 7), total: integer(total) });
+    expected = to === report.to ? null : nextDay(to);
+  }
+  if (expected !== null) throw Error('Incomplete monthly comparison');
   return { ...period, status: 'declared' as const, currency: report.currency, months };
 }

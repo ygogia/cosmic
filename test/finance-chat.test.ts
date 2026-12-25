@@ -92,3 +92,24 @@ test('the offline harness withholds the entire comparison for a missing month', 
   assert.match(output, /Comparison withheld/);
   assert.doesNotMatch(output, /INR|Market|P1/);
 });
+
+test('release requires exactly one full calendar interval per requested month in order', async () => {
+  const range = { ...request, first: '2027-12', last: '2028-02' };
+  const report = compareMonths({ ...current, openingDate: '2027-12-01' }, [], [
+    { start: '2027-12-01', end: '2028-02-29', status: 'accepted', acceptedAt: 1 }
+  ], confirmed, range.first, range.last);
+  assert.equal(report.status, 'declared');
+  const [dec, jan, feb] = report.months;
+  const execute = (months: typeof report.months, to = report.to) => mock({
+    grant: () => ({ ...grant, ...range }), read: () => ({ ...report, months, to })
+  })(range);
+  assert.match((await execute(report.months)).content[0].text, /2028-02-29/);
+  for (const rows of [
+    [], [dec, jan], [dec, feb], [dec, jan, jan, feb], [jan, dec, feb], [dec, jan, feb, feb],
+    [dec, { ...jan, to: '2028-01-02' }, feb], [dec, { ...jan, from: '2028-01-02' }, feb],
+    [dec, jan, { ...feb, to: '2028-02-28' }]
+  ]) {
+    await assert.rejects(execute(rows), { message: 'Spending summary unavailable' });
+  }
+  await assert.rejects(execute([dec, jan, { ...feb, to: '2028-02-28' }], '2028-02-28'), /unavailable/);
+});
