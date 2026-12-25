@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { ledger, type Account, type Posting } from '../src/ledger.ts';
 
 const applicationId = 0x434f5346; // COSF
-const version = 4;
+const version = 5;
 const schema = [
   `CREATE TABLE account (
     id TEXT PRIMARY KEY, currency TEXT NOT NULL, openingDate TEXT NOT NULL, opening INTEGER NOT NULL
@@ -14,7 +14,8 @@ const schema = [
     start TEXT NOT NULL, end TEXT NOT NULL, format TEXT NOT NULL, digest TEXT NOT NULL,
     status TEXT NOT NULL CHECK (status IN ('pending','accepted','failed','superseded')),
     acceptedAt INTEGER, issue TEXT, replacedBy INTEGER REFERENCES attempt(id),
-    UNIQUE (account, digest), UNIQUE (id, account)
+    corrects INTEGER UNIQUE REFERENCES attempt(id),
+    UNIQUE (account, digest, format), UNIQUE (id, account)
   ) STRICT`,
   `CREATE TABLE classification (
     account TEXT NOT NULL REFERENCES account(id), version TEXT NOT NULL,
@@ -96,23 +97,25 @@ export function readLedger(file: string, id: string) {
 }
 
 export function saveLedger(file: string, account: Account, rows: readonly Posting[]) {
-  transaction(file, true, db => append(db, account, rows));
+  transaction(file, true, db => {
+    const { id, currency, openingDate, opening } = account;
+    const prior = storedAccount(db, id);
+    if (prior && (prior.currency !== currency || prior.openingDate !== openingDate || prior.opening !== opening)) {
+      throw Error('Conflicting account definition');
+    }
+    const history = postings(db, id);
+    const book = ledger(account, [...history, ...rows]);
+    if (!prior) {
+      db.prepare('INSERT INTO account VALUES (?, ?, ?, ?)').run(id, currency, openingDate, opening);
+    }
+    insertPostings(db, id, history, book.postings);
+  });
 }
 
-export function append(db: DatabaseSync, account: Account, rows: readonly Posting[]) {
-  const { id, currency, openingDate, opening } = account;
-  const prior = storedAccount(db, id);
-  if (prior && (prior.currency !== currency || prior.openingDate !== openingDate || prior.opening !== opening)) {
-    throw Error('Conflicting account definition');
-  }
-  const history = postings(db, id);
-  const book = ledger(account, [...history, ...rows]);
-  if (!prior) {
-    db.prepare('INSERT INTO account VALUES (?, ?, ?, ?)').run(id, currency, openingDate, opening);
-  }
+export function insertPostings(db: DatabaseSync, id: string, history: readonly Posting[], rows: readonly Posting[]) {
   const known = new Set(history.map(row => row.reference));
   const insert = db.prepare('INSERT INTO posting VALUES (?, ?, ?, ?, ?)');
-  for (const row of book.postings) {
+  for (const row of rows) {
     if (known.has(row.reference)) continue;
     checkText(row.reference);
     checkText(row.description);

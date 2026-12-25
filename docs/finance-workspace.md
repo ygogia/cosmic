@@ -49,9 +49,11 @@ The [engineering review](engineering-council.md) examined recovery, account iden
 
 ## Importing statements
 
-The [import functions](../adapters/statement-history.ts) take selected CSV text for an existing account. Pass an object with `account`, `start`, `end`, `format` and `csv` to `importBatch(file, input)`. The [fixtures](../examples/statements.ts) show both formats. Inspect the returned status or call `importHistory(file, account)`. A pending or failed attempt cannot establish coverage. Replaying the same text under the same account resumes a pending attempt or returns the existing result. Changing its declared period is rejected.
+The [import functions](../adapters/statement-history.ts) take selected CSV text for an existing account. Pass an object with `account`, `start`, `end`, `format` and `csv` to `importBatch(file, input)`. The [fixtures](../examples/statements.ts) show both formats. Inspect the returned status or call `importHistory(file, account)`. A pending or failed attempt cannot establish coverage. Replaying the same text with the same account and format resumes a pending attempt or returns the existing result. Changing its declared period is rejected. If a storage error interrupts the write after registration, the attempt stays pending. Retry the same input to finish it.
 
-A corrected full-period file can explicitly supersede a failure by passing its failed attempt ID as the third argument. This retains the failure record. Partial replacements and changes to accepted postings are rejected. The prototype requires a fresh test database when its schema changes.
+To correct an import, pass the latest failed attempt ID as the third argument to `importBatch`. The new attempt records that link before processing and must cover the same account and period. If the wrong format was selected, the same CSV can be retried under the correct parser using this link. An existing accepted statement cannot be reassigned to clear a later failure. Replaying a linked correction preserves its original result.
+
+If a correction also fails, the earlier failures remain unresolved until a correction of the latest failure succeeds. The final commit links all the failures in that chain to the accepted statement. Partial replacements and changes to accepted postings are rejected. The new correction link changes the prototype schema. Use a fresh synthetic workspace. Older files are rejected without modification.
 
 ## Confirmed classifications
 
