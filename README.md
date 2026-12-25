@@ -8,6 +8,8 @@ For example, a delayed salary payment could leave a household short before a loa
 
 **Read-only prototype.** The [first milestone](docs/milestone-01.md) projects three fictional household scenarios. The [model](docs/model.md) distinguishes a reserve breach from an unfunded payment. The [product vision](docs/vision.md) describes longer-term goals. See [Contributing](CONTRIBUTING.md) for the review process.
 
+The local [finance workspace](docs/finance-workspace.md) saves fictional accounts and postings in SQLite and recalculates balances after a restart. Run `node --test test/finance-workspace.test.ts` to exercise it with temporary data. Statement history imports and chat access to this workspace are still proposed.
+
 ## Run the demo
 
 Use Node.js 26.15.1 or a compatible version listed in package.json. The demo and tests use Node's built-in TypeScript support and test runner. No install, model, network or credentials are required after Node is available.

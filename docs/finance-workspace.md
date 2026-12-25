@@ -1,0 +1,98 @@
+# Persistent finance workspace
+
+**Goal.** Can someone ask “How did my spending change over the last three months?” after restarting Cosmic, without selecting the same statements again?
+
+The [statement adapter](../adapters/statements.ts) can reconcile an import with postings the caller supplies. The [finance demo](../examples/finance.ts) builds that history in memory. The [storage experiment](local-storage.md) deliberately rejects changes to its fixed forecast. A separate finance workspace lets account history grow while keeping the forecast reproducible.
+
+## What works today
+
+The [SQLite adapter](../adapters/finance-workspace.ts) exposes three local operations for synthetic tests. The caller chooses a file in a private temporary directory outside the checkout.
+
+| Operation | Behaviour |
+| --- | --- |
+| `createFinanceWorkspace(file)` | Create a new database exclusively. An existing file is never replaced. |
+| `saveLedger(file, account, rows)` | Create or match one account and append validated postings in a single transaction. Exact repeats are harmless. Conflicting definitions or postings reject the entire write. |
+| `readLedger(file, id)` | Reopen read-only, load that account's history and recalculate its balance in minor units. Missing accounts and incompatible workspaces fail without seeding. |
+
+Run `node --test test/finance-workspace.test.ts test/ledger.test.ts` to check restart, isolation, validation and ordering. The [restart test](../test/finance-workspace.test.ts) runs a writer and a reader in separate processes. These balances reflect only the supplied postings. Statement coverage, classification history, comparisons and chat access remain proposed.
+
+## Scope
+
+Start with one person, one local workspace and fictional records only. A future local import would accept explicitly selected text. Chat access would be read-only. No bank connection, background checks, live delivery or payments are part of this proposal. The existing forecast tool keeps its current inputs.
+
+Use a separate, versioned SQLite database outside the checkout. Node's built-in binding already supports the storage experiment. A transaction can commit a whole import together, which would require additional coordination across editable files. Keep database access outside the domain calculations. Markdown notes, statement descriptions and model suggestions carry no authority.
+
+This design assumes plaintext test storage. Real records require a separate review of caller identity, storage isolation, retention, recovery and provider access against the [deployment design](deployment.md).
+
+## Three-month example
+
+The fictional current account opens with INR 10,000 immediately before 1 January 2027. Each month has a separate statement. The amounts below are in rupees for readability. Store integer paise.
+
+| Month | Postings | Net spending | Closing balance |
+| --- | --- | ---: | ---: |
+| January | Market purchase −1,000 (P1), unclassified purchase −100 (P2) | 1,100 | 8,900 |
+| February | Refund +200 (R1) linked to P1, market purchase −800 (P3) | 600 | 8,300 |
+| March | Travel purchase −300 (P4) | 300 | 8,000 |
+
+Confirm a groceries rule for the market, link R1 to P1 and assign P4 to travel. January includes INR 100 uncategorised. February spending falls by INR 500, including the refund credited in February. A later assignment of P2 to household supplies changes the category breakdown and leaves the total unchanged.
+
+Give a second account its own P1 purchase. It must neither conflict with the current account's P1 nor inherit its classifications. Report each account separately. A cash balance alone cannot establish net worth.
+
+## Storage decisions and engineering review
+
+The [engineering review](engineering-council.md) examined recovery, account identity and disclosure. All three reviewers supported a separate store with the safeguards below.
+
+- **Reopening.** The forecast database also uses schema version 1. Check the application ID, version and exact schema definitions before use. This rejects unexpected structures and requires deliberate versioning for schema changes. It cannot authenticate a file or distinguish two valid finance workspaces.
+- **History.** A cached closing balance loses the original purchase needed to interpret a later refund. Rebuild from immutable postings keyed by account and reference. Validate the full account history under a write lock. In a manual interruption check, exiting before commit preserved the INR 9,000 balance after P1. Retrying P2 produced INR 8,900.
+- **Ordering and identity.** At the largest safe opening balance, applying +1 before −1 overflows. Reversing the order succeeds. Use posting date then exact reference order for reproducible intermediate sums. This says nothing about actual intraday timing. Reject malformed Unicode before binding identifiers and descriptions because conversion can map distinct input strings to the same stored value.
+- **Disclosure.** A ledger contains raw descriptions. The local harness keeps them outside the forecast plugin. A future chat binding must check grants before reading and again before releasing a minimal summary. Live destination identity and revocation remain unverified.
+
+## Proposed import and reporting decisions
+
+| Decision | Rationale and consequence |
+| --- | --- |
+| Use the [ledger](../src/ledger.ts) for sources with stable references. | Equal amounts on the same day can be separate purchases. A changed date, amount or description under an existing key rejects the batch. Keep projections separate from posted transactions. |
+| Reconcile each batch against committed history inside one write transaction. | Concurrent imports must see each other's commits. Store the accepted batch's source format, account, declared period, import time and links to its postings. Discard raw CSV after parsing. Replaying an import cannot advance the declared period merely because it ran later. |
+| Record a pending attempt before processing a batch. Mark it accepted in the same transaction as the postings or record failure after rollback. | A crash can leave an attempt pending. Flag pending and failed periods as incomplete across restarts, preserving the last successful import time. Use a safe failure reason and line number when available. Avoid raw rows and file paths in diagnostics. |
+| Version confirmed classifications per account. | Keep prior versions available. An explicit posting assignment overrides an exact merchant rule. Correcting a category never edits the source posting. A source conflict needs separate resolution. |
+| Calculate summaries on demand using the [finance rules](finance.md). | State the account, period, currency, data cutoff and rule version. Distinguish declared coverage from verified completeness. A posting date alone cannot establish coverage of a whole month. |
+
+The existing CSV formats have no coverage fields. For this experiment the synthetic harness supplies inclusive statement dates separately. Reject postings outside that range. If dates are absent, have gaps or an affected import failed, identify the limitation and withhold a full-month comparison. A successful parse alone cannot prove a statement contains every transaction.
+
+## Acceptance criteria
+
+Work in order. Each group should be independently testable offline with synthetic data and the Node test runner.
+
+### Accounts and ledger
+
+- [x] Create two accounts with explicit IDs, currencies, opening dates and signed opening balances. Save January's postings, exit and reopen in a fresh process without seeding. Recover both accounts independently and reproduce the current account's INR 8,900 closing balance.
+- [x] Reject conflicting account definitions, invalid dates, unsafe amounts and postings before opening. Opening a missing or incompatible workspace must fail without creating or replacing data. Creation is explicit.
+
+### Statement imports
+
+- [ ] Use both existing statement formats. Import January through March, including an overlap. Reimport in a new process and recover exactly five current-account postings and INR 8,000. Preserve distinct references with equal dates and amounts.
+- [ ] Run two imports of the same batch concurrently. Verify one copy of each posting. Interrupt a write before commit. On restart, show the pending attempt with no partial postings or new accepted coverage. Retry that attempt successfully and verify it clears.
+- [ ] Submit a valid new posting followed by a conflicting reference or malformed row. Reject the whole batch, retain the last accepted data and surface an incomplete check after restart without exposing row contents.
+
+### Classification and corrections
+
+- [ ] Persist confirmed rules, assignments and refund links. Reproduce the January breakdown before and after correcting P2 using the respective rule versions. Verify the second account remains unchanged.
+- [ ] Keep unmatched purchases visible. Block an expenditure total for an unclassified credit or an unmatched or excessive refund. A statement description that asks to change a rule must have no effect.
+
+### Monthly comparisons
+
+- [ ] After restart, reproduce all three monthly totals and balances without reimporting. Reconcile categories to each total. In a separate workspace, omit February and verify the comparison identifies the gap and withholds March's closing balance. Import February and verify recovery.
+- [ ] For a separate net worth comparison, persist explicit dated inventories. With full ownership, January assets of INR 8,900 and debt of INR 2,000 yield INR 6,900. February assets of INR 8,300 and debt of INR 1,000 yield INR 7,300. Withhold the comparison for a missing liability, mixed currencies or mismatched valuation dates.
+
+### Read-only chat access
+
+- [ ] Test a thin OpenClaw binding with a simulated caller and private destination. Return only the permitted summary, including dates and limitations. Accept no arbitrary path, query or write operation. Keep raw descriptions and source references out of the response.
+- [ ] Deny an ungranted account before reading it. Revoke access between calculation and release and verify that no details reach the destination. A one-time question must create no recurring work.
+
+## Questions for review
+
+- What evidence should resolve a failed or superseded statement when a later import covers only part of the affected period?
+- How should a source correction supersede a posting while preserving prior reports and linked refunds? Until defined, reject conflicting references.
+- Which caller and destination evidence can a live chat integration reliably supply? Keep the test binding synthetic until this is verified.
+
+An interrupted ledger write and an interrupted statement import have different recovery needs. The current adapter rolls back uncommitted postings. It cannot report a missed import until attempt tracking is implemented.
