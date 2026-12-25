@@ -14,7 +14,7 @@ The [SQLite adapter](../adapters/finance-workspace.ts) exposes three local opera
 | `saveLedger(file, account, rows)` | Create or match one account and append validated postings in a single transaction. Exact repeats are harmless. Conflicting definitions or postings reject the entire write. |
 | `readLedger(file, id)` | Reopen read-only, load that account's history and recalculate its balance in minor units. Missing accounts and incompatible workspaces fail without seeding. |
 
-Run `node --test test/finance-workspace.test.ts test/ledger.test.ts` to check restart, isolation, validation and ordering. The [restart test](../test/finance-workspace.test.ts) runs a writer and a reader in separate processes. These balances reflect only the supplied postings. Comparisons and chat access remain proposed.
+Run `node --test test/finance-workspace.test.ts test/ledger.test.ts` to check restart, isolation, validation and ordering. The [restart test](../test/finance-workspace.test.ts) runs a writer and a reader in separate processes. These balances reflect only the supplied postings. Chat access remains proposed.
 
 ## Scope
 
@@ -57,6 +57,14 @@ A corrected full-period file can explicitly supersede a failure by passing its f
 
 Use [confirmRules](../adapters/classifications.ts) from the local harness to store a complete snapshot of assignments, refund links and exact merchant matches. Choose a new version for each correction. The same version name can be used independently on two accounts. Read a specific snapshot with `readRules(file, account, version)`. Versions reproduce the classification choices against the available postings. Later statements can still change a report.
 
+## Comparing months and valuations
+
+[spendingHistory](../adapters/finance-reports.ts) takes a workspace file, account ID, rule version and inclusive first and last calendar months in YYYY-MM form. The read uses one database snapshot. It requires declared coverage from account opening through the last day requested and evidence for each posting. A gap, pending import, unresolved failure or calculation problem blocks the comparison. The latest relevant import time describes when data was accepted. It cannot establish freshness or prove the source was complete.
+
+Each month shows net spending, category totals, closing balance and change in spending from the preceding month in the comparison. The first change is unspecified. Refunds count in their posting month. Calculations load the earlier history needed to check the purchase.
+
+For a separate comparison, call `saveInventory` with the valuation date, currency, expected item IDs and values. Use `compareWorth` with two dates in chronological order. Each date is immutable. Both inventories must cover the same IDs in the same currency. The scope is supplied explicitly and can omit real-world assets or debts.
+
 ## Import and reporting decisions
 
 | Decision | Rationale and consequence |
@@ -91,8 +99,8 @@ Work in order. Each group should be independently testable offline with syntheti
 
 ### Monthly comparisons
 
-- [ ] After restart, reproduce all three monthly totals and balances without reimporting. Reconcile categories to each total. In a separate workspace, omit February and verify the comparison identifies the gap and withholds March's closing balance. Import February and verify recovery.
-- [ ] For a separate net worth comparison, persist explicit dated inventories. With full ownership, January assets of INR 8,900 and debt of INR 2,000 yield INR 6,900. February assets of INR 8,300 and debt of INR 1,000 yield INR 7,300. Withhold the comparison for a missing liability, mixed currencies or mismatched valuation dates.
+- [x] After restart, reproduce all three monthly totals and balances without reimporting. Reconcile categories to each total. In a separate workspace, omit February and verify the comparison identifies the gap and withholds March's closing balance. Import February and verify recovery.
+- [x] For a separate net worth comparison, persist explicit dated inventories. With full ownership, January assets of INR 8,900 and debt of INR 2,000 yield INR 6,900. February assets of INR 8,300 and debt of INR 1,000 yield INR 7,300. Withhold the comparison for a missing liability, mixed currencies or mismatched valuation dates.
 
 ### Read-only chat access
 

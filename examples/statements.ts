@@ -24,3 +24,11 @@ export const confirmed: Rules = {
   ]),
   merchants: new Map([['Market', 'Groceries']])
 };
+
+export function inventory(date: string, asset: number, liability: number) {
+  const common = { date, currency: current.currency, shareBps: 10000 };
+  return [
+    { ...common, id: 'cash', kind: 'asset', amount: asset },
+    { ...common, id: 'loan', kind: 'liability', amount: liability }
+  ] as const;
+}
