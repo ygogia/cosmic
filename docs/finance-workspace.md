@@ -14,11 +14,11 @@ The [SQLite adapter](../adapters/finance-workspace.ts) exposes three local opera
 | `saveLedger(file, account, rows)` | Create or match one account and append validated postings in a single transaction. Exact repeats are harmless. Conflicting definitions or postings reject the entire write. |
 | `readLedger(file, id)` | Reopen read-only, load that account's history and recalculate its balance in minor units. Missing accounts and incompatible workspaces fail without seeding. |
 
-Run `node --test test/finance-workspace.test.ts test/ledger.test.ts` to check restart, isolation, validation and ordering. The [restart test](../test/finance-workspace.test.ts) runs a writer and a reader in separate processes. These balances reflect only the supplied postings. Chat access remains proposed.
+Run `node --test test/finance-workspace.test.ts test/ledger.test.ts` to check restart, isolation, validation and ordering. The [restart test](../test/finance-workspace.test.ts) runs a writer and a reader in separate processes. These balances reflect only the supplied postings.
 
 ## Scope
 
-Start with one person, one local workspace and fictional records only. The local import accepts explicitly selected text. Chat access would be read-only. No bank connection, background checks, live delivery or payments are part of this proposal. The existing forecast tool keeps its current inputs.
+Start with one person, one local workspace and fictional records only. The local import accepts explicitly selected text. The simulated chat tool is read-only. The workspace has no bank connection, background checks, live delivery or payments. The existing forecast tool keeps its current inputs.
 
 Use a separate, versioned SQLite database outside the checkout. Node's built-in binding already supports the storage experiment. A transaction can commit a whole import together, which would require additional coordination across editable files. Keep database access outside the domain calculations. Markdown notes, statement descriptions and model suggestions carry no authority.
 
@@ -42,10 +42,10 @@ Give a second account its own P1 purchase. It must neither conflict with the cur
 
 The [engineering review](engineering-council.md) examined recovery, account identity and disclosure. All three reviewers supported a separate store with the safeguards below.
 
-- **Reopening.** The forecast database also uses schema version 1. Check the application ID, version and exact schema definitions before use. This rejects unexpected structures and requires deliberate versioning for schema changes. It cannot authenticate a file or distinguish two valid finance workspaces.
+- **Reopening.** A schema version alone can match an unrelated database. Check the application ID, version and exact schema definitions before use. This rejects unexpected structures and requires deliberate versioning for schema changes. It cannot authenticate a file or distinguish two valid finance workspaces.
 - **History.** A cached closing balance loses the original purchase needed to interpret a later refund. Rebuild from immutable postings keyed by account and reference. Validate the full account history under a write lock. In a manual interruption check, exiting before commit preserved the INR 9,000 balance after P1. Retrying P2 produced INR 8,900.
 - **Ordering and identity.** At the largest safe opening balance, applying +1 before −1 overflows. Reversing the order succeeds. Use posting date then exact reference order for reproducible intermediate sums. This says nothing about actual intraday timing. Reject malformed Unicode before binding identifiers and descriptions because conversion can map distinct input strings to the same stored value.
-- **Disclosure.** A ledger contains raw descriptions. The local harness keeps them outside the forecast plugin. A future chat binding must check grants before reading and again before releasing a minimal summary. Live destination identity and revocation remain unverified.
+- **Disclosure.** A ledger contains raw descriptions. The local harness keeps them outside the forecast plugin. The simulated chat binding checks grants before reading and again before releasing a minimal summary. Live destination identity and revocation remain unverified.
 
 ## Importing statements
 
@@ -64,6 +64,12 @@ Use [confirmRules](../adapters/classifications.ts) from the local harness to sto
 Each month shows net spending, category totals, closing balance and change in spending from the preceding month in the comparison. The first change is unspecified. Refunds count in their posting month. Calculations load the earlier history needed to check the purchase.
 
 For a separate comparison, call `saveInventory` with the valuation date, currency, expected item IDs and values. Use `compareWorth` with two dates in chronological order. Each date is immutable. Both inventories must cover the same IDs in the same currency. The scope is supplied explicitly and can omit real-world assets or debts.
+
+## Read-only conversation test
+
+Run `node examples/finance-chat.ts` for the full example or add `--gap` to omit February. The [offline harness](../examples/finance-chat.ts) supplies a simulated caller, private destination, rule version and explicit permissions to read spending and release totals. The [binding](../adapters/finance-chat.ts) accepts only an account ID and two calendar months. It registers with a test double using the same tool shape as the forecast plugin.
+
+[Access checks](../src/finance-access.ts) match the exact scope and recheck the grant and destination after calculation. The response includes only the requested period, coverage limitation and permitted monthly amounts. It excludes categories, balances, raw postings and identifiers. A denied request returns no financial details. No job or outbound message is created. The test cannot establish the identity of a live OpenClaw caller.
 
 ## Import and reporting decisions
 
@@ -104,8 +110,8 @@ Work in order. Each group should be independently testable offline with syntheti
 
 ### Read-only chat access
 
-- [ ] Test a thin OpenClaw binding with a simulated caller and private destination. Return only the permitted summary, including dates and limitations. Accept no arbitrary path, query or write operation. Keep raw descriptions and source references out of the response.
-- [ ] Deny an ungranted account before reading it. Revoke access between calculation and release and verify that no details reach the destination. A one-time question must create no recurring work.
+- [x] Test a thin OpenClaw binding with a simulated caller and private destination. Return only the permitted summary, including dates and limitations. Accept no arbitrary path, query or write operation. Keep raw descriptions and source references out of the response.
+- [x] Deny an ungranted account before reading it. Revoke access between calculation and release and verify that no details reach the destination. A one-time question must create no recurring work.
 
 ## Questions for review
 
