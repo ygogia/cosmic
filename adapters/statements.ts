@@ -40,13 +40,14 @@ function minor(text: string, indian: boolean) {
   return integer(Number(whole + fraction.padEnd(2, '0')));
 }
 
-export function importStatement(account: Account, csv: string, format: keyof typeof headers,
-                                previous: readonly Posting[] = []) {
+export type StatementFormat = keyof typeof headers;
+
+export function parseStatement(account: Account, csv: string, format: StatementFormat) {
   if (!Object.hasOwn(headers, format) || !['INR', 'USD', 'EUR', 'GBP'].includes(account.currency)
       || (format === 'india' && account.currency !== 'INR')) throw Error('Unsupported format or currency');
   const lines = csv.replace(/^\uFEFF/, '').replace(/\r?\n$/, '').split(/\r?\n/);
   if (lines.shift() !== headers[format] || !lines.length) throw Error('Expected header and data');
-  const records = lines.map((line, index) => {
+  return lines.map((line, index) => {
     try {
       const cells = fields(line);
       const [raw, reference, description, amount, credit] = cells;
@@ -65,5 +66,9 @@ export function importStatement(account: Account, csv: string, format: keyof typ
       throw Error('Invalid statement row at line ' + (index + 2));
     }
   });
-  return ledger(account, [...previous, ...records]);
+}
+
+export function importStatement(account: Account, csv: string, format: StatementFormat,
+                                previous: readonly Posting[] = []) {
+  return ledger(account, [...previous, ...parseStatement(account, csv, format)]);
 }

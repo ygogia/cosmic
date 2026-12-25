@@ -49,7 +49,7 @@ export function expenditure(account: Account, rows: readonly Posting[], from: st
   return { from, to, currency: account.currency, version: rules.version, total, groups: Object.fromEntries(groups) };
 }
 
-type Valuation = {
+export type Valuation = {
   id: string;
   date: string;
   currency: string;

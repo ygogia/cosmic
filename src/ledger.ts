@@ -27,7 +27,11 @@ export function ledger(account: Account, rows: readonly Posting[]) {
         || previous.description !== row.description)) throw Error('Conflicting reference');
     byReference.set(row.reference, { ...row });
   }
-  const postings = [...byReference.values()].sort((a, b) => a.date.localeCompare(b.date));
+  // A reproducible order for intermediate sums, without inferring intraday times.
+  const postings = [...byReference.values()].sort((a, b) => {
+    if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+    return a.reference < b.reference ? -1 : a.reference > b.reference ? 1 : 0;
+  });
   const closing = postings.reduce((sum, row) => integer(sum + row.amount), integer(account.opening));
   return { account: { ...account }, postings, closing };
 }

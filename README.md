@@ -8,6 +8,8 @@ For example, a delayed salary payment could leave a household short before a loa
 
 **Read-only prototype.** The [first milestone](docs/milestone-01.md) projects three fictional household scenarios. The [model](docs/model.md) distinguishes a reserve breach from an unfunded payment. The [product vision](docs/vision.md) describes longer-term goals. See [Contributing](CONTRIBUTING.md) for the review process.
 
+The local [finance workspace](docs/finance-workspace.md) stores fictional statement history, confirmed category rules and dated inventories in SQLite. It compares spending and net worth across months. The chat demonstration runs offline with simulated permissions.
+
 ## Run the demo
 
 Use Node.js 26.15.1 or a compatible version listed in package.json. The demo and tests use Node's built-in TypeScript support and test runner. No install, model, network or credentials are required after Node is available.
@@ -24,6 +26,10 @@ With salary delayed to 12 January, school fees take the balance below reserve on
 Run `node examples/finance.ts` for a separate fictional statement, category totals, dated net worth and a FIRE illustration. The [input formats and assumptions](docs/finance.md) describe how to interpret the results. No bank-specific integration or model access is required.
 
 Add `--monitor` to simulate two spending checks against one temporary SQLite database. The second check suppresses a duplicate alert. No message leaves the device.
+
+## Three-month spending comparison
+
+Run `node examples/finance-chat.ts` to import three fictional statements into a temporary workspace and exercise a read-only tool with a simulated private conversation. Net spending falls from INR 1,100 in January to INR 600 in February and INR 300 in March. Add `--gap` to omit February and see the comparison withheld. Each run removes its own test database. The installed forecast plugin stays separate.
 
 ## Local storage demo
 

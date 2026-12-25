@@ -13,3 +13,15 @@ test('deduplication uses the account reference, not the amount or date', () => {
   assert.throws(() => ledger(account, [{ ...row, account: 'b' }]), /Invalid/);
   assert.throws(() => ledger(account, [{ ...row, date: '2026-12-31' }]), /Invalid/);
 });
+
+test('same-day intermediate balances use reference order regardless of input order', () => {
+  const high = { ...account, opening: Number.MAX_SAFE_INTEGER };
+  const debit = { ...row, amount: -1, reference: 'b' };
+  const credit = { ...row, amount: 1, reference: 'a' };
+  for (const rows of [[credit, debit], [debit, credit]]) {
+    assert.throws(() => ledger(high, rows), /safe integer/);
+    const result = ledger(account, rows);
+    assert.deepEqual(result.postings, [credit, debit]);
+    assert.equal(result.closing, account.opening);
+  }
+});
