@@ -1,3 +1,4 @@
+import { lifeTool } from './examples/life-chat.ts';
 import { answer } from './examples/answer.ts';
 import { scenarios } from './examples/household.ts';
 
@@ -25,7 +26,8 @@ export default {
   id: 'cosmic-forecast',
   name: 'Cosmic Forecast',
   description: tool.description,
-  register(api: { registerTool: (value: typeof tool) => void }) {
+  register(api: { registerTool: (value: typeof tool | typeof lifeTool) => void }) {
     api.registerTool(tool);
+    api.registerTool(lifeTool);
   }
 };

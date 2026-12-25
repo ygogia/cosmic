@@ -26,3 +26,18 @@ export function watchStatus(directory: string, date: string, auth: Authority) {
       queued: Boolean(watch.pending), outcome: last?.outcome, checkedAt: last?.at };
   });
 }
+
+// Only the synthetic inbox is in this transaction. External delivery needs independent receipts.
+export function latestReceipt(directory: string, date: string, access: () => Authority) {
+  return transaction(directory, false, db => {
+    const watch = load(db);
+    if (!watch) return undefined;
+    inspect(access(), date, watch);
+    const last = watch.inbox.at(-1);
+    if (!last) return undefined;
+    const { life } = snapshot(db, last.version);
+    if (life.owner !== watch.owner) throw Error('Access denied');
+    inspect(access(), date, watch);
+    return { life, findings: last.findings, episode: last.episode };
+  });
+}

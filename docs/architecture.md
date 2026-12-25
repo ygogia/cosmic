@@ -1,6 +1,6 @@
 # Cosmic architecture
 
-Cosmic separates the chat runtime from the local core that controls access to personal information. The design has yet to be implemented or independently tested.
+Cosmic separates the chat runtime from the local core that controls access to personal information. The [local prototype](life-graph.md) exercises a fictional graph and simulated permissions. Live deployment and isolation are unverified.
 
 ## System boundaries
 

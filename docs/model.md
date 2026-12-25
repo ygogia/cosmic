@@ -2,6 +2,8 @@
 
 ## Scope
 
+The [life graph example](life-graph.md) connects the forecast and pickup to a care deadline using a shared vocabulary.
+
 The first model covers a dated cash-flow forecast and a rescheduled school pickup. It separates projected resource changes from evidence of a person's commitment. A shared calendar, a positive balance and a note in a journal cannot establish permission.
 
 | Concept | Financial example | Coordination example |
