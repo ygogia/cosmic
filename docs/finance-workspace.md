@@ -14,11 +14,11 @@ The [SQLite adapter](../adapters/finance-workspace.ts) exposes three local opera
 | `saveLedger(file, account, rows)` | Create or match one account and append validated postings in a single transaction. Exact repeats are harmless. Conflicting definitions or postings reject the entire write. |
 | `readLedger(file, id)` | Reopen read-only, load that account's history and recalculate its balance in minor units. Missing accounts and incompatible workspaces fail without seeding. |
 
-Run `node --test test/finance-workspace.test.ts test/ledger.test.ts` to check restart, isolation, validation and ordering. The [restart test](../test/finance-workspace.test.ts) runs a writer and a reader in separate processes. These balances reflect only the supplied postings. Statement coverage, classification history, comparisons and chat access remain proposed.
+Run `node --test test/finance-workspace.test.ts test/ledger.test.ts` to check restart, isolation, validation and ordering. The [restart test](../test/finance-workspace.test.ts) runs a writer and a reader in separate processes. These balances reflect only the supplied postings. Classification history, comparisons and chat access remain proposed.
 
 ## Scope
 
-Start with one person, one local workspace and fictional records only. A future local import would accept explicitly selected text. Chat access would be read-only. No bank connection, background checks, live delivery or payments are part of this proposal. The existing forecast tool keeps its current inputs.
+Start with one person, one local workspace and fictional records only. The local import accepts explicitly selected text. Chat access would be read-only. No bank connection, background checks, live delivery or payments are part of this proposal. The existing forecast tool keeps its current inputs.
 
 Use a separate, versioned SQLite database outside the checkout. Node's built-in binding already supports the storage experiment. A transaction can commit a whole import together, which would require additional coordination across editable files. Keep database access outside the domain calculations. Markdown notes, statement descriptions and model suggestions carry no authority.
 
@@ -47,7 +47,13 @@ The [engineering review](engineering-council.md) examined recovery, account iden
 - **Ordering and identity.** At the largest safe opening balance, applying +1 before −1 overflows. Reversing the order succeeds. Use posting date then exact reference order for reproducible intermediate sums. This says nothing about actual intraday timing. Reject malformed Unicode before binding identifiers and descriptions because conversion can map distinct input strings to the same stored value.
 - **Disclosure.** A ledger contains raw descriptions. The local harness keeps them outside the forecast plugin. A future chat binding must check grants before reading and again before releasing a minimal summary. Live destination identity and revocation remain unverified.
 
-## Proposed import and reporting decisions
+## Importing statements
+
+The [import functions](../adapters/statement-history.ts) take selected CSV text for an existing account. Pass an object with `account`, `start`, `end`, `format` and `csv` to `importBatch(file, input)`. The [fixtures](../examples/statements.ts) show both formats. Inspect the returned status or call `importHistory(file, account)`. A pending or failed attempt cannot establish coverage. Replaying the same text under the same account resumes a pending attempt or returns the existing result. Changing its declared period is rejected.
+
+A corrected full-period file can explicitly supersede a failure by passing its failed attempt ID as the third argument. This retains the failure record. Partial replacements and changes to accepted postings are rejected. The prototype requires a fresh test database when its schema changes.
+
+## Import and reporting decisions
 
 | Decision | Rationale and consequence |
 | --- | --- |
@@ -70,9 +76,9 @@ Work in order. Each group should be independently testable offline with syntheti
 
 ### Statement imports
 
-- [ ] Use both existing statement formats. Import January through March, including an overlap. Reimport in a new process and recover exactly five current-account postings and INR 8,000. Preserve distinct references with equal dates and amounts.
-- [ ] Run two imports of the same batch concurrently. Verify one copy of each posting. Interrupt a write before commit. On restart, show the pending attempt with no partial postings or new accepted coverage. Retry that attempt successfully and verify it clears.
-- [ ] Submit a valid new posting followed by a conflicting reference or malformed row. Reject the whole batch, retain the last accepted data and surface an incomplete check after restart without exposing row contents.
+- [x] Use both existing statement formats. Import January through March, including an overlap. Reimport in a new process and recover exactly five current-account postings and INR 8,000. Preserve distinct references with equal dates and amounts.
+- [x] Run two imports of the same batch concurrently. Verify one copy of each posting. Interrupt a write before commit. On restart, show the pending attempt with no partial postings or new accepted coverage. Retry that attempt successfully and verify it clears.
+- [x] Submit a valid new posting followed by a conflicting reference or malformed row. Reject the whole batch, retain the last accepted data and surface an incomplete check after restart without exposing row contents.
 
 ### Classification and corrections
 
@@ -91,8 +97,8 @@ Work in order. Each group should be independently testable offline with syntheti
 
 ## Questions for review
 
-- What evidence should resolve a failed or superseded statement when a later import covers only part of the affected period?
+- Should a combination of partial statements ever resolve a failed import? The current rule requires an explicit replacement covering the same period.
 - How should a source correction supersede a posting while preserving prior reports and linked refunds? Until defined, reject conflicting references.
 - Which caller and destination evidence can a live chat integration reliably supply? Keep the test binding synthetic until this is verified.
 
-An interrupted ledger write and an interrupted statement import have different recovery needs. The current adapter rolls back uncommitted postings. It cannot report a missed import until attempt tracking is implemented.
+The interruption test forces a process exit before commit. Recovery from device loss and power failure remains unverified.
