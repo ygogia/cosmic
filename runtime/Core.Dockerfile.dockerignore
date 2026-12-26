@@ -16,3 +16,8 @@ examples/*
 !examples/vault.ts
 !examples/vault-sample.ts
 !examples/household.ts
+
+!runtime/
+runtime/*
+!runtime/route.ts
+!runtime/openclaw.ts

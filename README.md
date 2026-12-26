@@ -21,7 +21,7 @@ node examples/vault.ts check .cosmic/example
 node examples/vault.ts show .cosmic/example delayed
 ```
 
-The sample command expects a new destination. Use a dedicated synthetic directory. The [offline conversation](docs/vault.md#isolated-conversation) can run a separate local classifier. No vault tool is auto-enabled in OpenClaw.
+The sample command expects a new destination. Use a dedicated synthetic directory. The [offline conversation](docs/vault.md#isolated-conversation) can run a separate local classifier. The optional [Docker chat setup](docs/openclaw-chat.md) connects these summaries to OpenClaw and supports scheduled local checks. No vault tool is auto-enabled in OpenClaw.
 
 ## Explore a connected household
 

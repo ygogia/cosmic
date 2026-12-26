@@ -1,0 +1,69 @@
+name: cosmic-chat
+x-limits: &limits
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: ["/tmp:size=128m,nosuid,nodev"]
+  mem_limit: 2g
+  pids_limit: 128
+  cpus: 4
+  restart: unless-stopped
+  logging:
+    driver: none
+services:
+  classifier:
+    <<: *limits
+    image: cosmic-inference:local
+    networks: [inference]
+    volumes:
+      - ../.cosmic/inference/linux:/opt/llama:ro
+      - ../.cosmic/inference/qwen3.gguf:/model.gguf:ro
+    entrypoint: [/opt/llama/llama-server]
+    command: ["--offline", "-m", "/model.gguf", "-ngl", "0", "-c", "1024", "-np", "1", "-t", "4", "--host", "0.0.0.0", "--port", "8080", "--no-webui"]
+  summaries:
+    <<: *limits
+    image: cosmic-vault:local
+    depends_on: [classifier]
+    networks: [inference, summaries]
+    env_file: ../.cosmic/provider.env
+    volumes:
+      - type: bind
+        source: ${COSMIC_SAMPLE:?Set the absolute path to a synthetic vault}
+        target: /vault
+        read_only: true
+        bind: {create_host_path: false}
+    entrypoint: [node, --permission, --allow-fs-read=/cosmic, --allow-fs-read=/vault, runtime/openclaw.ts]
+  gateway:
+    <<: *limits
+    # Official OpenClaw 2026.12.21 (MIT)
+    image: ghcr.io/openclaw/openclaw@sha256:38464f4e1e145342bb937df81968ef6883ecd02e8db7acb71a1cbf0c00a4d791
+    networks: [summaries, ui]
+    depends_on: [summaries]
+    volumes:
+      - ../.cosmic/openclaw:/home/node/.openclaw
+    environment:
+      OPENCLAW_DISABLE_BONJOUR: "1"
+      OPENCLAW_NO_RESPAWN: "1"
+    command: [node, openclaw.mjs, gateway, --bind, lan, --port, "18789"]
+  localhost:
+    <<: *limits
+    image: cosmic-vault:local
+    depends_on: [gateway]
+    networks: [edge, ui]
+    ports: ["127.0.0.1:18789:18789"]
+    mem_limit: 128m
+    entrypoint: [node, -e]
+    command:
+      - |
+        const net=require('node:net');
+        net.createServer(client=>{
+          const upstream=net.connect(18789,'gateway');
+          const close=()=>{client.destroy();upstream.destroy()};
+          for(const s of [client,upstream]) s.on('error',close).on('close',close);
+          client.pipe(upstream).pipe(client);
+        }).listen(18789,'0.0.0.0');
+networks:
+  edge: {}
+  ui: {internal: true}
+  summaries: {internal: true}
+  inference: {internal: true}

@@ -3,6 +3,7 @@ WORKDIR /cosmic
 COPY package.json package-lock.json ./
 COPY node_modules/yaml ./node_modules/yaml
 COPY src ./src
+COPY runtime/route.ts runtime/openclaw.ts ./runtime/
 COPY adapters/vault ./adapters/vault
 COPY examples/vault.ts examples/vault-sample.ts examples/household.ts ./examples/
 USER 65534:65534
