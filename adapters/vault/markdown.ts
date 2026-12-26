@@ -70,7 +70,7 @@ export function frontmatter(source: string) {
   const doc = parseDocument(match[1], { schema: 'core', uniqueKeys: true, strict: true });
   if (!isMap(doc.contents) || doc.errors.length || doc.warnings.length) throw Error('Invalid YAML');
   visit(doc, (_, node) => {
-    if (isAlias(node) || (isNode(node) && (node.anchor || node.tag))) throw Error('Unsupported YAML feature');
+    if (isAlias(node) || (isNode(node) && ('anchor' in node && node.anchor || node.tag))) throw Error('Unsupported YAML feature');
   });
   return { doc, body: source.slice(match[0].length), newline: match[0].includes('\r\n') ? '\r\n' : '\n' };
 }

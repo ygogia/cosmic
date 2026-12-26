@@ -5,7 +5,7 @@ A synthetic vault can describe many more things than the fixed household example
 ## Acceptance checks
 
 - [x] Parse a bounded flat YAML profile, accept Obsidian lists and reject unsupported structure, duplicate properties and invalid dates.
-- [ ] Rebuild typed links from Markdown alone. Reject ambiguous identities, missing or incompatible targets and inconsistent history.
+- [x] Rebuild typed links from Markdown alone. Reject ambiguous identities, missing or incompatible targets and inconsistent history.
 - [ ] Check a local grant before access and again before releasing a result or applying a change. Deny expired, revoked and out-of-scope requests.
 - [ ] Keep human and assistant proposals pending across restarts. Require a separate human decision, detect stale edits and preserve the original prose.
 - [ ] Reuse the household calculations on vault inputs. Withhold incomplete projections and distinguish an old pickup reply from current acceptance.
