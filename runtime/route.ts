@@ -5,7 +5,7 @@ export const grammar = 'root ::= " "? ('+[...views,'unknown'].map(v=>JSON.string
 
 // Only the question enters inference. The model cannot choose paths, grant
 // permissions, inject a tool argument, edit files or compose the released answer.
-export function route(access: Access, question: string, infer: (prompt: string)=>string): View | undefined {
+function prepare(access: Access, question: string) {
   const verify=authorize(access,'intent','infer');
   if (!question.trim() || question.length>400 || /[\x00-\x1f<>\x7f]/.test(question)) return;
   const prompt = [
@@ -22,7 +22,21 @@ export function route(access: Access, question: string, infer: (prompt: string)=
     'Question: Who will collect the child from school?', 'Label: pickup',
     'Question: '+question, 'Label:'
   ].join('\n');
-  const label=infer(prompt).trim().replace(/\s*\[end of text\]$/,'').trim();
+  return {prompt,verify};
+}
+
+function labelFor(result:string, verify:()=>void): View | undefined {
+  const label=result.trim().replace(/\s*\[end of text\]$/,'').trim();
   verify();
   return views.find(v=>v===label);
+}
+
+export function route(access: Access, question: string, infer: (prompt: string)=>string) {
+  const job=prepare(access,question);
+  if (job) return labelFor(infer(job.prompt),job.verify);
+}
+
+export async function routeAsync(access: Access, question: string, infer: (prompt: string)=>Promise<string>) {
+  const job=prepare(access,question);
+  if (job) return labelFor(await infer(job.prompt),job.verify);
 }
