@@ -8,5 +8,5 @@ A synthetic vault can describe many more things than the fixed household example
 - [x] Rebuild typed links from Markdown alone. Reject ambiguous identities, missing or incompatible targets and inconsistent history.
 - [x] Check a local grant before access and again before releasing a result or applying a change. Deny expired, revoked and out-of-scope requests.
 - [x] Keep human and assistant proposals pending across restarts. Require a separate human decision, detect stale edits and preserve the original prose.
-- [ ] Reuse the household calculations on vault inputs. Withhold incomplete projections and distinguish an old pickup reply from current acceptance.
+- [x] Reuse the household calculations on vault inputs. Withhold incomplete projections and distinguish an old pickup reply from current acceptance.
 - [ ] Run an isolated local conversation, restrict the model to choosing a read-only view and test denied access to files and external networking.
