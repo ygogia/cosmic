@@ -81,8 +81,7 @@ function workshop(g: Graph) {
   requireInput(options.length===1);
   const s=options[0], f=s.fields, owner=g.ref(s,'owner');
   const minutes=(clock: string)=>Number(clock.slice(0,2))*60+Number(clock.slice(3));
-  const lines=(f.alternatives as string[]).map((_,i)=>{
-    const edge=g.neighbours(s.id).filter(e=>e.role==='alternatives')[i];
+  const lines=g.neighbours(s.id).filter(e=>e.role==='alternatives').map((edge,i)=>{
     const n=g.get(edge.to,'option'), a=n.fields, goal=g.ref(n,'goal');
     requireInput(g.ref(n,'owner')===owner && g.ref(goal,'owner')===owner && a.goal_revision===goal.fields.revision &&
       a.unit==='INR paise' && a.date===f.date && a.as_of_local===f.as_of_local);
@@ -90,6 +89,7 @@ function workshop(g: Graph) {
     const start=minutes(String(a.start_local))-Number(a.travel_each_way_min);
     const end=minutes(String(a.end_local))+Number(a.travel_each_way_min);
     const elapsed=integer(end-start);
+    requireInput(start>=0 && end<=1440 && Number(a.focus_min)<=elapsed);
     const fits=cost<=Number(f.available_paise) && start>=minutes(String(f.window_start)) &&
       end<=minutes(String(f.window_end)) && Number(a.focus_min)<=Number(f.focus_estimate_min);
     let care='';
@@ -121,7 +121,8 @@ function answer(graph: Graph, view: View) {
     return f.date+' · '+(f.reason==='gap'?'projected gap':'below reserve')+' · '+amount;
   });
   if (!result.findings.some(f=>f.reason==='gap')) lines.push('No projected funding gap.');
-  lines.push('Projected close '+rupees(result.forecast.closing[cash])+' · leave remaining: '+result.forecast.closing[leave]+' day(s).');
+  const days=result.forecast.closing[leave];
+  lines.push('Projected close '+rupees(result.forecast.closing[cash])+' · '+days+' leave '+(days===1?'day':'days')+' remaining.');
   return lines.join('\n');
 }
 

@@ -48,6 +48,10 @@ const clock = /^([01]\d|2[0-3]):[0-5]\d$/;
 const clean = (v: unknown): v is string => typeof v === 'string' && !!v.trim() &&
   v.length <= 2048 && v.isWellFormed() && !/[\x00-\x1f\x7f]/.test(v);
 
+const dates = new Set(['expressed_on','recorded_on','as_of','experienced_on','decided_on','chosen_on',
+  'review_on','starts_on','ends_on','end_recorded_on','observed_from','observed_through','observed_on',
+  'date','checked_on','valid_through','delayed_payday','alternate_deposit','proposed_date','service_date','agreed_on']);
+
 function check(key: string, value: unknown) {
   if (lists.has(key)) return Array.isArray(value) && value.length > 0 && value.every(clean)
     && new Set(value).size === value.length;
@@ -59,8 +63,7 @@ function check(key: string, value: unknown) {
   if (['as_of_local','issued_at','answered_at'].includes(key))
     return value.length === 16 && !!localDate(value.slice(0,10)) && value[10] === 'T' && clock.test(value.slice(11));
   if (['time','start_local','end_local','window_start','window_end'].includes(key)) return clock.test(value);
-  if ((key !== 'draws_on' && /(?:_on|_date)$/.test(key)) || ['date','as_of','valid_through','delayed_payday','alternate_deposit',
-    'observed_from','observed_through'].includes(key)) return !!localDate(value);
+  if (dates.has(key)) return !!localDate(value);
   return true;
 }
 
@@ -95,6 +98,10 @@ export function parseNote(title: string, source: string): Note {
         fields.start_local >= fields.end_local || fields.window_start >= fields.window_end ||
         fields.observed_on > fields.recorded_on || fields.observed_from > fields.observed_through) throw Error();
     if (kind === 'goal' && !['active','paused','achieved','retired'].includes(String(fields.status))) throw Error();
+    if (kind === 'response' && !['accept','decline','withdraw'].includes(String(fields.answer))) throw Error();
+    if (kind === 'goal_review' && !['open','uncertain','reported_met'].includes(String(fields.outcome))) throw Error();
+    if ((kind === 'reflection' && !!fields.goal !== !!fields.goal_revision) ||
+        (kind === 'milestone' && !!fields.preparation !== !!fields.preparation_revision)) throw Error();
     if (kind === 'scenario') {
       const expected = fields.income_event ? 'as_of income_event expense_event delayed_payday alternate_deposit'
         : 'owner as_of_local date window_start window_end available_paise focus_estimate_min alternatives decline_option';

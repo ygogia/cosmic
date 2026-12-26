@@ -75,7 +75,7 @@ export function rebuild(input: readonly Note[]) {
     if (n.kind === 'decision') {
       const g = ref(n,'goal');
       check(sameOwner(g) && Number(f.from_revision)+1 === f.to_revision &&
-        f.to_revision <= g.fields.revision && f.decided_on >= g.fields.chosen_on);
+        f.to_revision <= Number(g.fields.revision) && f.decided_on >= g.fields.chosen_on);
     }
     if (['option','goal_review','reflection'].includes(n.kind) && f.goal) {
       const g = ref(n,'goal');
@@ -115,6 +115,22 @@ export function rebuild(input: readonly Note[]) {
       const r = ref(n,'source_response');
       check(f.release_state === 'withheld' && ref(r,'plan_version') === ref(n,'plan_version') &&
         ref(r,'respondent') === ref(n,'subject') && r.fields.answered_at <= f.as_of_local);
+    }
+    if (n.kind === 'milestone') {
+      const aspiration = ref(n,'aspiration');
+      check(sameOwner(aspiration) && aspiration.fields.revision === f.aspiration_revision);
+      if (f.preparation) {
+        const prep = ref(n,'preparation');
+        check(sameOwner(prep) && prep.fields.revision === f.preparation_revision);
+      }
+      if (f.earlier_milestone) {
+        const earlier = ref(n,'earlier_milestone');
+        check(sameOwner(earlier) && ref(earlier,'aspiration') === aspiration && earlier.fields.horizon_year < f.horizon_year);
+      }
+    }
+    if (n.kind === 'observation') {
+      check((f.basis === 'self_report' && ref(n,'observer') === ref(n,'subject')) ||
+        (f.basis === 'witness' && ref(n,'observer') !== ref(n,'subject')));
     }
     if (n.kind === 'proposal') {
       const t = ref(n,'target');
