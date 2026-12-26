@@ -6,9 +6,22 @@ For example, a delayed salary payment could leave a household short before a loa
 
 ## Status
 
-**Read-only prototype.** The [first milestone](docs/milestone-01.md) projects three fictional household scenarios. The [model](docs/model.md) distinguishes a reserve breach from an unfunded payment. The [product vision](docs/vision.md) describes longer-term goals. See [Contributing](CONTRIBUTING.md) for the review process.
+**Local synthetic prototype.** Chat views are read-only. An explicit human review can update a goal review date in a test vault. The [first milestone](docs/milestone-01.md) projects three fictional household scenarios. The [model](docs/model.md) distinguishes a reserve breach from an unfunded payment. The [product vision](docs/vision.md) describes longer-term goals. See [Contributing](CONTRIBUTING.md) for the review process.
 
 The local [finance workspace](docs/finance-workspace.md) stores fictional statement history, confirmed category rules and dated inventories in SQLite. It compares spending and net worth across months. The chat demonstration runs offline with simulated permissions.
+
+## Explore a Markdown workspace
+
+Run `npm ci --ignore-scripts` before the full test suite or the [vault workflow](docs/vault.md). The YAML reader is the only added Node dependency. No model or Docker is required for the tests.
+
+```sh
+mkdir -p .cosmic
+node examples/vault.ts sample .cosmic/example
+node examples/vault.ts check .cosmic/example
+node examples/vault.ts show .cosmic/example delayed
+```
+
+The sample command expects a new destination. Use a dedicated synthetic directory. The [offline conversation](docs/vault.md#isolated-conversation) can run a separate local classifier. No vault tool is auto-enabled in OpenClaw.
 
 ## Explore a connected household
 
@@ -18,7 +31,7 @@ Run `node examples/life.ts --watch-demo` for a separate simulation of permission
 
 ## Run the demo
 
-Use Node.js 26.15.1 or a compatible version listed in package.json. The demo and tests use Node's built-in TypeScript support and test runner. No install, model, network or credentials are required after Node is available.
+Use Node.js 26.15.1 or a compatible version listed in package.json. The demo and tests use Node's built-in TypeScript support and test runner. The original forecast demo requires only Node. Install the locked YAML dependency once for the full suite.
 
 ```sh
 node examples/demo.ts
